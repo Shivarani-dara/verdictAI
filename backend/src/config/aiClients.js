@@ -5,16 +5,6 @@ import fetch from 'node-fetch';
 
 dotenv.config();
 
-// Proxy for hostel network
-const proxyAgent = new HttpsProxyAgent('http://B211330:VQ33VE@studentnet.rgukt.ac.in:3128');
-
-const fetchWithProxy = (url, options = {}) => {
-    return fetch(url, {
-        ...options,
-        agent: proxyAgent
-    });
-};
-
 // Groq AI Client - Model 1 (PRO side)
 export const getGroqResponse = async (message, personality = {}) => {
     const systemPrompt = `You are participating in a debate arguing FOR/IN FAVOR of the following topic.
