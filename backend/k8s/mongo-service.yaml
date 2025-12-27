@@ -1,0 +1,17 @@
+# backend/k8s/mongo-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  labels:
+    app: mongodb
+spec:
+  type: NodePort
+  ports:
+  - port: 27017
+    targetPort: 27017
+    nodePort: 30017
+    protocol: TCP
+    name: mongodb
+  selector:
+    app: mongodb

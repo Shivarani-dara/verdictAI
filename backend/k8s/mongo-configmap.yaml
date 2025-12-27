@@ -1,0 +1,7 @@
+# backend/k8s/mongo-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongodb-configmap
+data:
+  database-url: mongodb-service

@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚖️ VerdictAI - Court Trial Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 4px solid #8b7355;
+            padding-bottom: 20px;
+        }
+        
+        h1 {
+            color: #1a1a2e;
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.3em;
+            font-style: italic;
+        }
+        
+        .form-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 2px solid #8b7355;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #1a1a2e;
+            font-size: 1.2em;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #8b7355;
+            box-shadow: 0 0 0 3px rgba(139, 115, 85, 0.1);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #8b7355 0%, #6b5744 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2em;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 700;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(139, 115, 85, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 80px 40px;
+            display: none;
+            background: white;
+            border-radius: 15px;
+        }
+        
+        .spinner {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #8b7355;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 30px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #1a1a2e;
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .loading-subtext {
+            color: #999;
+            font-size: 1.1em;
+        }
+        
+        .trial-section {
+            display: none;
+        }
+        
+        .case-header {
+            text-align: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+        }
+        
+        .case-title {
+            font-size: 2.2em;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .case-description {
+            font-size: 1.1em;
+            opacity: 0.9;
+            font-style: italic;
+        }
+        
+        .round-container {
+            margin-bottom: 50px;
+        }
+        
+        .round-header {
+            text-align: center;
+            background: #8b7355;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .round-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .arguments-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .argument-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-top: 6px solid;
+            position: relative;
+            min-height: 250px;
+        }
+        
+        .argument-card.prosecution {
+            border-top-color: #dc2626;
+            border-left: 3px solid #dc2626;
+        }
+        
+        .argument-card.defense {
+            border-top-color: #2563eb;
+            border-right: 3px solid #2563eb;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+        
+        .role-badge.prosecution {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+        }
+        
+        .role-badge.defense {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af;
+        }
+        
+        .argument-content {
+            color: #333;
+            line-height: 1.9;
+            font-size: 1.05em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Georgia', serif;
+        }
+        
+        .verdict-section {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            padding: 50px;
+            border-radius: 20px;
+            border: 4px solid #f59e0b;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+            margin-top: 50px;
+        }
+        
+        .verdict-title {
+            text-align: center;
+            font-size: 2.5em;
+            color: #1a1a2e;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .verdict-subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+        
+        .verdict-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .verdict-btn {
+            padding: 30px;
+            background: white;
+            border: 4px solid #d1d5db;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.3em;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .verdict-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .verdict-btn.prosecution {
+            border-color: #dc2626;
+        }
+        
+        .verdict-btn.defense {
+            border-color: #2563eb;
+        }
+        
+        .verdict-btn.selected.prosecution {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border-color: #7f1d1d;
+        }
+        
+        .verdict-btn.selected.defense {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            border-color: #1e3a8a;
+        }
+        
+        .reasoning-section {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .reasoning-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 20px;
+            border: 3px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-family: 'Georgia', serif;
+            margin-bottom: 20px;
+        }
+        
+        .submit-verdict-btn {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            padding: 20px;
+            font-size: 1.2em;
+        }
+        
+        .success-message {
+            display: none;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.3em;
+            border: 3px solid #10b981;
+            margin-top: 30px;
+        }
+        
+        .final-verdict {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border: 4px solid #8b7355;
+        }
+        
+        .final-verdict-title {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #1a1a2e;
+            text-align: center;
+            font-weight: 700;
+        }
+        
+        .winner-badge {
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.5em;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+        
+        .winner-badge.prosecution {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+        }
+        
+        .winner-badge.defense {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+        }
+        
+        .verdict-reasoning {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #8b7355;
+            margin-top: 20px;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            margin-top: 30px;
+        }
+        
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #dc2626;
+            display: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 968px) {
+            .arguments-grid {
+                grid-template-columns: 1fr;
+            }
+            .verdict-buttons {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 2.5em;
+            }
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚖️ VerdictAI</h1>
+            <p class="subtitle">AI-Powered Court Trial Simulation - You Be The Judge</p>
+        </div>
+        
+        <!-- Form Section -->
+        <div class="form-section" id="formSection">
+            <div class="error-message" id="errorMessage"></div>
+            
+            <div class="form-group">
+                <label for="topic">⚖️ Case Motion</label>
+                <input 
+                    type="text" 
+                    id="topic" 
+                    placeholder="e.g., Social media platforms should be held liable for user-generated content"
+                    maxlength="200"
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="description">📋 Case Background</label>
+                <textarea 
+                    id="description" 
+                    placeholder="Provide context and details about this legal motion. What are the key considerations and stakes involved?"
+                    maxlength="1000"
+                ></textarea>
+            </div>
+            
+            <button class="btn" id="startTrial">
+                🏛️ Commence Trial
+            </button>
+        </div>
+        
+        <!-- Loading Section -->
+        <div class="loading" id="loadingSection">
+            <div class="spinner"></div>
+            <p class="loading-text">⚖️ Court is in Session</p>
+            <p class="loading-subtext">AI attorneys are preparing their arguments...</p>
+            <p class="loading-subtext" style="margin-top: 10px; font-weight: 600;">This may take 30-60 seconds</p>
+        </div>
+        
+        <!-- Trial Section -->
+        <div class="trial-section" id="trialSection">
+            <div class="case-header">
+                <div class="case-title" id="caseTitle"></div>
+                <div class="case-description" id="caseDescription"></div>
+            </div>
+            
+            <div id="roundsContainer"></div>
+            
+            <div class="verdict-section">
+                <h2 class="verdict-title">👨‍⚖️ Render Your Verdict</h2>
+                <p class="verdict-subtitle">
+                    Based on the arguments presented, which side made the stronger case?
+                </p>
+                
+                <div class="verdict-buttons">
+                    <button class="verdict-btn prosecution" data-winner="prosecution">
+                        🔴 Prosecution Wins<br>
+                        <small style="font-size: 0.7em; opacity: 0.8;">Motion Upheld</small>
+                    </button>
+                    <button class="verdict-btn defense" data-winner="defense">
+                        🔵 Defense Wins<br>
+                        <small style="font-size: 0.7em; opacity: 0.8;">Motion Rejected</small>
+                    </button>
+                </div>
+                
+                <div class="reasoning-section" id="reasoningSection">
+                    <label style="font-size: 1.2em; font-weight: 700; margin-bottom: 15px; display: block;">
+                        📝 Your Reasoning (Optional)
+                    </label>
+                    <textarea 
+                        class="reasoning-textarea" 
+                        id="verdictReasoning"
+                        placeholder="Explain your decision. What arguments were most compelling? Why did one side prevail over the other?"
+                    ></textarea>
+                    <button class="btn submit-verdict-btn" id="submitVerdict">
+                        ⚖️ Submit Final Verdict
+                    </button>
+                </div>
+                
+                <div class="success-message" id="successMessage">
+                    ✅ Your verdict has been recorded in the court records!
+                </div>
+                
+                <div class="final-verdict" id="finalVerdict">
+                    <h3 class="final-verdict-title">📜 Final Judgment</h3>
+                    <div style="text-align: center;">
+                        <div>Winner:</div>
+                        <span class="winner-badge" id="winnerBadge"></span>
+                    </div>
+                    <div class="verdict-reasoning">
+                        <strong style="font-size: 1.2em;">Judicial Reasoning:</strong>
+                        <p id="finalReasoning" style="margin-top: 15px; line-height: 1.8;"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-secondary" id="newTrial">
+                ↻ Start New Trial
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let currentTrialId = null;
+        let selectedWinner = null;
+
+        document.getElementById('startTrial').addEventListener('click', startTrial);
+        document.getElementById('newTrial').addEventListener('click', resetTrial);
+
+        async function startTrial() {
+            const topic = document.getElementById('topic').value.trim();
+            const description = document.getElementById('description').value.trim();
+
+            if (!topic || !description) {
+                showError('Please provide both case motion and background');
+                return;
+            }
+
+            if (topic.length < 15) {
+                showError('Case motion should be at least 15 characters');
+                return;
+            }
+
+            document.getElementById('formSection').style.display = 'none';
+            document.getElementById('loadingSection').style.display = 'block';
+
+            try {
+                const response = await fetch(`${API_URL}/debates`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, description })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentTrialId = data.trial.id;
+                    displayTrial(data.trial);
+                } else {
+                    throw new Error(data.message || 'Failed to commence trial');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Failed to start trial: ' + error.message);
+                resetTrial();
+            }
+        }
+
+        function displayTrial(trial) {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('trialSection').style.display = 'block';
+
+            document.getElementById('caseTitle').textContent = trial.topic;
+            document.getElementById('caseDescription').textContent = trial.description;
+
+            const roundsContainer = document.getElementById('roundsContainer');
+            roundsContainer.innerHTML = '';
+
+            // Group arguments by round
+            const rounds = {};
+            trial.arguments.forEach(arg => {
+                if (!rounds[arg.roundNumber]) {
+                    rounds[arg.roundNumber] = { roundType: arg.roundType, args: [] };
+                }
+                rounds[arg.roundNumber].args.push(arg);
+            });
+
+            // Display each round
+            Object.keys(rounds).sort().forEach(roundNum => {
+                const round = rounds[roundNum];
+                const roundDiv = document.createElement('div');
+                roundDiv.className = 'round-container';
+                
+                const prosecution = round.args.find(a => a.role === 'prosecution');
+                const defense = round.args.find(a => a.role === 'defense');
+
+                roundDiv.innerHTML = `
+                    <div class="round-header">
+                        <div class="round-title">Round ${roundNum}: ${round.roundType}</div>
+                    </div>
+                    <div class="arguments-grid">
+                        <div class="argument-card prosecution">
+                            <div class="role-badge prosecution">👨‍⚖️ Prosecution</div>
+                            <div class="argument-content">${prosecution.content}</div>
+                        </div>
+                        <div class="argument-card defense">
+                            <div class="role-badge defense">🛡️ Defense</div>
+                            <div class="argument-content">${defense.content}</div>
+                        </div>
+                    </div>
+                `;
+                roundsContainer.appendChild(roundDiv);
+            });
+
+            setupVerdictButtons();
+        }
+
+        function setupVerdictButtons() {
+            const buttons = document.querySelectorAll('.verdict-btn');
+            buttons.forEach(btn => {
+                btn.onclick = () => selectWinner(btn.dataset.winner, btn);
+            });
+
+            document.getElementById('submitVerdict').onclick = submitVerdict;
+        }
+
+        function selectWinner(winner, buttonElement) {
+            selectedWinner = winner;
+            
+            document.querySelectorAll('.verdict-btn').forEach(b => {
+                b.classList.remove('selected');
+            });
+            buttonElement.classList.add('selected');
+
+            document.getElementById('reasoningSection').style.display = 'block';
+            document.getElementById('reasoningSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function submitVerdict() {
+            if (!selectedWinner || !currentTrialId) {
+                showError('Please select a winner first');
+                return;
+            }
+
+            const reasoning = document.getElementById('verdictReasoning').value.trim() || 
+                             'Verdict submitted without detailed reasoning';
+
+            try {
+                const response = await fetch(`${API_URL}/debates/${currentTrialId}/verdict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        winner: selectedWinner,
+                        reasoning: reasoning
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('successMessage').style.display = 'block';
+                    document.getElementById('reasoningSection').style.display = 'none';
+                    
+                    const finalVerdict = document.getElementById('finalVerdict');
+                    finalVerdict.style.display = 'block';
+                    
+                    const winnerBadge = document.getElementById('winnerBadge');
+                    winnerBadge.textContent = selectedWinner === 'prosecution' ? 
+                        '🔴 PROSECUTION' : '🔵 DEFENSE';
+                    winnerBadge.className = `winner-badge ${selectedWinner}`;
+                    
+                    document.getElementById('finalReasoning').textContent = reasoning;
+                    
+                    finalVerdict.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Failed to submit verdict: ' + error.message);
+            }
+        }
+
+        function resetTrial() {
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('trialSection').style.display = 'none';
+            document.getElementById('topic').value = '';
+            document.getElementById('description').value = '';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('verdictReasoning').value = '';
+            document.getElementById('reasoningSection').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('finalVerdict').style.display = 'none';
+            currentTrialId = null;
+            selectedWinner = null;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => errorDiv.style.display = 'none', 5000);
+        }
+
+        console.log('✅ VerdictAI Court System Ready');
+        console.log('📡 API:', API_URL);
+    </script>
+</body>
+</html>
